@@ -1,7 +1,7 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-10T03:00:00.000Z",
-  "total": 71,
+  "updatedAt": "2026-12-10T23:00:00.000Z",
+  "total": 72,
   "countries": [
     [
       "JP",
@@ -9,7 +9,7 @@
     ],
     [
       "CN",
-      17
+      18
     ],
     [
       "SG",
@@ -61,6 +61,15 @@
       ]
     },
     {
+      "country": "CN",
+      "name": "Shanghai",
+      "count": 1,
+      "coordinates": [
+        121.409,
+        31.091
+      ]
+    },
+    {
       "country": "US",
       "name": "Utah",
       "count": 1,
@@ -77,7 +86,7 @@
     ],
     [
       "Direct or unknown",
-      24
+      25
     ],
     [
       "weixin110.qq.com",
