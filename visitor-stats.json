@@ -1,7 +1,7 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-10T23:00:00.000Z",
-  "total": 72,
+  "updatedAt": "2026-12-11T15:00:00.000Z",
+  "total": 73,
   "countries": [
     [
       "JP",
@@ -24,11 +24,11 @@
       4
     ],
     [
-      "TW",
-      2
+      "US",
+      3
     ],
     [
-      "US",
+      "TW",
       2
     ]
   ],
@@ -71,6 +71,15 @@
     },
     {
       "country": "US",
+      "name": "New York",
+      "count": 1,
+      "coordinates": [
+        -75.324,
+        43.199
+      ]
+    },
+    {
+      "country": "US",
       "name": "Utah",
       "count": 1,
       "coordinates": [
@@ -86,7 +95,7 @@
     ],
     [
       "Direct or unknown",
-      25
+      26
     ],
     [
       "weixin110.qq.com",
