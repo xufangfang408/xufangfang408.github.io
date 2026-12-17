@@ -1,7 +1,7 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-17T06:00:00.000Z",
-  "total": 80,
+  "updatedAt": "2026-12-17T13:00:00.000Z",
+  "total": 81,
   "countries": [
     [
       "JP",
@@ -24,12 +24,12 @@
       4
     ],
     [
-      "US",
+      "TW",
       3
     ],
     [
-      "TW",
-      2
+      "US",
+      3
     ]
   ],
   "regions": [
@@ -95,7 +95,7 @@
     ],
     [
       "Direct or unknown",
-      30
+      31
     ],
     [
       "weixin110.qq.com",
