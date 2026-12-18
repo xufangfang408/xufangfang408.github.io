@@ -1,7 +1,7 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-18T05:00:00.000Z",
-  "total": 69,
+  "updatedAt": "2026-12-18T13:00:00.000Z",
+  "total": 62,
   "countries": [
     [
       "JP",
@@ -91,15 +91,15 @@
   "sources": [
     [
       "xufangfang408.github.io",
-      37
-    ],
-    [
-      "Direct or unknown",
       31
     ],
     [
+      "Direct or unknown",
+      29
+    ],
+    [
       "weixin110.qq.com",
-      11
+      7
     ],
     [
       "github.com",
