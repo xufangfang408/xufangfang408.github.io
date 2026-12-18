@@ -1,19 +1,15 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-18T13:00:00.000Z",
-  "total": 62,
+  "updatedAt": "2026-12-18T22:00:00.000Z",
+  "total": 61,
   "countries": [
     [
       "JP",
-      37
+      33
     ],
     [
       "CN",
-      20
-    ],
-    [
-      "HK",
-      8
+      11
     ],
     [
       "SG",
@@ -24,33 +20,19 @@
       4
     ],
     [
+      "HK",
+      4
+    ],
+    [
       "TW",
       3
     ],
     [
       "US",
-      3
+      2
     ]
   ],
   "regions": [
-    {
-      "country": "CN",
-      "name": "Fujian",
-      "count": 1,
-      "coordinates": [
-        118.178,
-        26.408
-      ]
-    },
-    {
-      "country": "CN",
-      "name": "Guangdong",
-      "count": 1,
-      "coordinates": [
-        113.72,
-        23.792
-      ]
-    },
     {
       "country": "CN",
       "name": "Hubei",
@@ -77,29 +59,20 @@
         -75.324,
         43.199
       ]
-    },
-    {
-      "country": "US",
-      "name": "Utah",
-      "count": 1,
-      "coordinates": [
-        -111.544,
-        39.501
-      ]
     }
   ],
   "sources": [
     [
       "xufangfang408.github.io",
-      31
+      28
     ],
     [
       "Direct or unknown",
-      29
+      27
     ],
     [
       "weixin110.qq.com",
-      7
+      6
     ],
     [
       "github.com",
