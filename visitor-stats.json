@@ -1,15 +1,15 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-20T12:00:00.000Z",
+  "updatedAt": "2026-12-20T21:00:00.000Z",
   "total": 57,
   "countries": [
     [
       "JP",
-      30
+      24
     ],
     [
       "CN",
-      11
+      10
     ],
     [
       "TW",
@@ -33,15 +33,6 @@
     ]
   ],
   "regions": [
-    {
-      "country": "CN",
-      "name": "Hubei",
-      "count": 1,
-      "coordinates": [
-        112.264,
-        30.986
-      ]
-    },
     {
       "country": "CN",
       "name": "Shanghai",
