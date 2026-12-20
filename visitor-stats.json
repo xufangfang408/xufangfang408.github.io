@@ -1,15 +1,19 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-20T05:00:00.000Z",
-  "total": 51,
+  "updatedAt": "2026-12-20T12:00:00.000Z",
+  "total": 57,
   "countries": [
     [
       "JP",
-      29
+      30
     ],
     [
       "CN",
       11
+    ],
+    [
+      "TW",
+      8
     ],
     [
       "SG",
@@ -21,10 +25,6 @@
     ],
     [
       "HK",
-      3
-    ],
-    [
-      "TW",
       3
     ],
     [
@@ -75,11 +75,11 @@
       6
     ],
     [
-      "github.com",
-      1
+      "scholar.google.com",
+      2
     ],
     [
-      "scholar.google.com",
+      "github.com",
       1
     ]
   ]
