@@ -1,7 +1,7 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-21T06:00:00.000Z",
-  "total": 52,
+  "updatedAt": "2026-12-21T16:00:00.000Z",
+  "total": 53,
   "countries": [
     [
       "JP",
@@ -9,11 +9,11 @@
     ],
     [
       "CN",
-      10
+      7
     ],
     [
       "TW",
-      8
+      7
     ],
     [
       "SG",
@@ -29,7 +29,7 @@
     ],
     [
       "US",
-      2
+      1
     ]
   ],
   "regions": [
@@ -59,11 +59,11 @@
     ],
     [
       "xufangfang408.github.io",
-      24
+      21
     ],
     [
       "weixin110.qq.com",
-      6
+      4
     ],
     [
       "scholar.google.com",
