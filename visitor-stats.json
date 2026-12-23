@@ -1,7 +1,7 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-23T06:00:00.000Z",
-  "total": 43,
+  "updatedAt": "2026-12-23T14:00:00.000Z",
+  "total": 41,
   "countries": [
     [
       "JP",
@@ -55,11 +55,11 @@
   "sources": [
     [
       "Direct or unknown",
-      24
+      21
     ],
     [
       "xufangfang408.github.io",
-      20
+      18
     ],
     [
       "scholar.google.com",
