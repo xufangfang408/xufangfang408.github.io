@@ -1,26 +1,26 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-23T14:00:00.000Z",
-  "total": 41,
+  "updatedAt": "2026-12-23T23:00:00.000Z",
+  "total": 40,
   "countries": [
     [
       "JP",
-      23
-    ],
-    [
-      "TW",
-      7
+      17
     ],
     [
       "SG",
       6
     ],
     [
-      "CN",
-      5
+      "TW",
+      6
     ],
     [
       "CA",
+      4
+    ],
+    [
+      "CN",
       4
     ],
     [
@@ -59,7 +59,7 @@
     ],
     [
       "xufangfang408.github.io",
-      18
+      16
     ],
     [
       "scholar.google.com",
