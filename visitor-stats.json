@@ -1,7 +1,7 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-22T23:00:00.000Z",
-  "total": 48,
+  "updatedAt": "2026-12-23T06:00:00.000Z",
+  "total": 43,
   "countries": [
     [
       "JP",
@@ -66,11 +66,11 @@
       2
     ],
     [
-      "weixin110.qq.com",
-      2
+      "github.com",
+      1
     ],
     [
-      "github.com",
+      "weixin110.qq.com",
       1
     ]
   ]
