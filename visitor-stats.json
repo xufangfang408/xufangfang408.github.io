@@ -1,19 +1,19 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-25T06:00:00.000Z",
+  "updatedAt": "2026-12-25T18:00:00.000Z",
   "total": 33,
   "countries": [
     [
       "JP",
-      13
-    ],
-    [
-      "SG",
-      6
+      12
     ],
     [
       "TW",
       6
+    ],
+    [
+      "SG",
+      5
     ],
     [
       "CA",
@@ -21,7 +21,7 @@
     ],
     [
       "CN",
-      4
+      3
     ],
     [
       "HK",
@@ -55,7 +55,7 @@
   "sources": [
     [
       "Direct or unknown",
-      20
+      19
     ],
     [
       "xufangfang408.github.io",
@@ -64,14 +64,6 @@
     [
       "scholar.google.com",
       2
-    ],
-    [
-      "github.com",
-      1
-    ],
-    [
-      "weixin110.qq.com",
-      1
     ]
   ]
 }
