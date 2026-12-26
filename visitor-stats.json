@@ -1,7 +1,7 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-26T13:00:00.000Z",
-  "total": 29,
+  "updatedAt": "2026-12-26T22:00:00.000Z",
+  "total": 30,
   "countries": [
     [
       "JP",
@@ -10,10 +10,6 @@
     [
       "TW",
       6
-    ],
-    [
-      "SG",
-      5
     ],
     [
       "CA",
@@ -26,6 +22,10 @@
     [
       "HK",
       3
+    ],
+    [
+      "SG",
+      1
     ],
     [
       "US",
@@ -55,7 +55,7 @@
   "sources": [
     [
       "Direct or unknown",
-      17
+      18
     ],
     [
       "xufangfang408.github.io",
