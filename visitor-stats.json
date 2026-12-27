@@ -1,15 +1,15 @@
 {
   "days": 30,
-  "updatedAt": "2026-12-26T22:00:00.000Z",
-  "total": 30,
+  "updatedAt": "2026-12-27T06:00:00.000Z",
+  "total": 29,
   "countries": [
     [
       "JP",
-      12
+      13
     ],
     [
       "TW",
-      6
+      7
     ],
     [
       "CA",
@@ -17,7 +17,7 @@
     ],
     [
       "CN",
-      3
+      4
     ],
     [
       "HK",
@@ -36,7 +36,7 @@
     {
       "country": "CN",
       "name": "Shanghai",
-      "count": 1,
+      "count": 2,
       "coordinates": [
         121.409,
         31.091
@@ -55,7 +55,7 @@
   "sources": [
     [
       "Direct or unknown",
-      18
+      20
     ],
     [
       "xufangfang408.github.io",
@@ -64,6 +64,10 @@
     [
       "scholar.google.com",
       2
+    ],
+    [
+      "weixin110.qq.com",
+      1
     ]
   ]
 }
