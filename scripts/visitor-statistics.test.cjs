@@ -2,7 +2,6 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { snapshot, startOfPeriod } = require('./sync-visitor-stats.cjs');
 const { locationsFor } = require('../assets/js/visitor-statistics.js');
-const { countries: centers } = require('../assets/maps/visitor-country-centers.json');
 
 test('six calendar months use UTC and clamp short months across leap years', () => {
   for (const [end, start] of [
@@ -47,43 +46,43 @@ test('every page of the snapshot covers the same period, including the current h
     assert.equal(options.redirect, 'error');
   }
   assert.equal(data.total, 10);
-  assert.deepEqual(data.countries, [['JP', 5], ['CN', 4]]);
+  assert(!('countries' in data));
   assert.deepEqual(data.regions, [{ country: 'CN', name: '上海市', count: 2, coordinates: [121.409, 31.091] }]);
   assert.deepEqual(data.sources, [['example.com', 1]]);
   assert.doesNotMatch(JSON.stringify(data), /test-token|private/);
-  const { places, markers } = locationsFor(data, centers);
-  assert.deepEqual(places.map(p => p.count), [5, 2, 2]);
-  assert.deepEqual(markers.find(p => !p.name && p.country === 'CN').coordinates, centers.CN);
-  assert.equal(markers.reduce((sum, p) => sum + p.count, 0), 9);
+  assert.deepEqual(locationsFor(data), { places: data.regions, markers: data.regions, visits: 2 });
 });
 
-test('country-only visits in legacy data are shown once, independent of the site total', () => {
-  const { places, markers } = locationsFor({
+test('legacy country counts never create markers or inflate regional totals', () => {
+  const { places, markers, visits } = locationsFor({
     days: 30, total: 27,
     countries: [['JP', 12], ['TW', 7], ['CN', 4], ['HK', 3], ['SG', 1], ['US', 1]],
     regions: [
       { country: 'CN', name: 'Shanghai', count: 2, coordinates: [121.409, 31.091] },
       { country: 'US', name: 'New York', count: 1, coordinates: [-75.324, 43.199] }
     ]
-  }, centers);
-  assert.equal(places.length, 7);
-  assert.equal(markers.length, 7);
-  assert.equal(markers.reduce((sum, p) => sum + p.count, 0), 28);
-  assert.equal(markers.filter(p => p.country === 'US').length, 1);
-  assert.equal(markers.filter(p => p.country === 'CN').length, 2);
+  });
+  assert.deepEqual(places.map(region => region.name), ['Shanghai', 'New York']);
+  assert.deepEqual(markers, places);
+  assert.equal(visits, 3);
 });
 
-test('unmatched regions keep their names and share one approximate point per country', () => {
+test('named regions without coordinates are listed without an invented location', () => {
   const data = {
     countries: [['GB', 6]],
     regions: [{ country: 'GB', name: 'Unmatched', count: 4 }]
   };
-  const { places, markers } = locationsFor(data, centers);
-  assert.equal(places[0].name, 'Unmatched');
-  assert.equal(places[1].count, 2);
-  assert.deepEqual(markers, [{ country: 'GB', count: 6, coordinates: centers.GB }]);
-  assert.deepEqual(locationsFor(data, {}), { places, markers: [] });
-  assert.deepEqual(locationsFor({ countries: [], regions: [] }, centers), { places: [], markers: [] });
+  assert.deepEqual(locationsFor(data), { places: data.regions, markers: [], visits: 4 });
+});
+
+test('country-only or unknown locations leave the regional map and list empty', () => {
+  const empty = { places: [], markers: [], visits: 0 };
+  assert.deepEqual(locationsFor({ countries: [['JP', 46]], total: 46 }), empty);
+  assert.deepEqual(locationsFor({ regions: [
+    { country: 'CN', name: '(unknown)', count: 3 },
+    { country: 'CN', count: 1, coordinates: [106, 32] },
+    { country: 'CN', name: 'Shanghai', count: 0, coordinates: [121, 31] }
+  ] }), empty);
 });
 
 test('failed authentication cannot replace the previous snapshot with an empty map', async () => {

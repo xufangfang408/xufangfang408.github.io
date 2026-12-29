@@ -37,15 +37,15 @@
 - 统计窗口从 UTC 日期往前推 6 个月的当天零点开始，到本次同步时间为止。目标月份没有对应日时取月末。每次从 GoatCounter 重新查询整个区间，历史覆盖范围取决于开始采集的时间和数据保留设置。页面读取旧版快照时仍显示原来的天数。
 - 推送统计脚本或工作流后会触发 **Actions → Update visitor statistics**，也可手动运行。定时任务每小时的第 7、22、37、52 分钟检查一次。有变化立即更新 `visitor-stats` 分支的 `visitor-stats.json`，无变化时每小时最多发布一次。任务排队、GoatCounter 入库和 GitHub 缓存都可能导致延迟。
 - 地图靠近视口且页面在前台时，每 5 分钟重新检查一次。主地址读取失败时改用 GitHub Contents API 获取同一份公开数据。刷新失败或读到更旧的数据时保留已显示的内容。页面以浏览器本地时区显示快照时间。刷新地图不会额外发送访问记录。
-- 实心点表示已匹配到省州的访问。空心圈表示只能定位到国家或地区的访问，数量等于该地总数减去已画出省州点的数量。已知名称但缺少坐标的省州仍会列在明细里。没有国家或地区的访问不画点。地图和明细按位置接口的结果统计，若其合计与按小时汇总的全站 `total` 不一致，会标明 `with location data`。没有位置数据时只展示全站总数和空地图提示。
-- 省州坐标来自 Natural Earth 的 Admin 1 label points (details)。国家或地区的参考点保存在 `assets/maps/visitor-country-centers.json`，取自 Natural Earth v5.1.2 的 1:10m Admin 0 countries 与 map units 的标签坐标。底图使用 Natural Earth 1:110m 数据，由 World Atlas 2.0.2 转换。<https://www.naturalearthdata.com/downloads/10m-cultural-vectors/> <https://github.com/topojson/world-atlas>
+- 地图、明细和地区访问量只统计 GoatCounter 返回的一级行政区，如省、州、直辖市。所有标记均为红色实心圆，圆越大表示访问越多。已知地区名称但缺少坐标的访问仍计入地区明细，不画点。只有国家信息的访问不计入地区统计。快照中的 `total` 保留全站访问量，页面按 `regions` 单独求和。
+- 同步时只用国家代码查询下属地区，公开快照不再列出国家级访问量。地区坐标来自 Natural Earth 的 Admin 1 label points (details)。底图使用 Natural Earth 1:110m 数据，由 World Atlas 2.0.2 转换。<https://www.naturalearthdata.com/downloads/10m-cultural-vectors/> <https://github.com/topojson/world-atlas>
 - 来源链接按域名合并，推广链接合并为 `Campaign links`。
 
 #### 自己访问后没有显示
 
 1. 在正式域名打开网页，检查开发者工具 Network 中发往 `xufangfang408.goatcounter.com/count` 的请求是否成功。浏览器拦截、GoatCounter 的忽略 IP 设置、站点主动退出统计等都会影响记录。本地预览默认不计入。可在控制台执行 `window.goatcounter?.filter()` 查看脚本的过滤原因，返回 `false` 表示脚本未过滤，仍需检查网络请求。
 2. 在 GoatCounter 仪表盘检查是否已收到访问，以及 **Location** 和 **Region** 是否都已开启。开启会话统计时，同一会话反复刷新同一页面通常只计一次。同一地点的多次访问合并为一个标记。IP 定位受网络出口、代理和 VPN 影响，无法还原个人地址。后续开启地区采集也无法补齐此前未记录的省州。
-3. 若仪表盘已更新，核对 [最近的工作流](https://github.com/xufangfang408/xufangfang408.github.io/actions/workflows/visitor-statistics.yml) 与 [公开快照](https://github.com/xufangfang408/xufangfang408.github.io/blob/visitor-stats/visitor-stats.json) 中的 `updatedAt`、`countries` 和 `regions`。仅在 GitHub Actions Secret 中保存 API 令牌。用 `node --test scripts/visitor-statistics.test.cjs` 可在本地离线验证统计逻辑。
+3. 若仪表盘已更新，核对 [最近的工作流](https://github.com/xufangfang408/xufangfang408.github.io/actions/workflows/visitor-statistics.yml) 与 [公开快照](https://github.com/xufangfang408/xufangfang408.github.io/blob/visitor-stats/visitor-stats.json) 中的 `updatedAt` 和 `regions`。仅在 GitHub Actions Secret 中保存 API 令牌。用 `node --test scripts/visitor-statistics.test.cjs` 可在本地离线验证统计逻辑。
 
 ## 新布局与发布修复（2026-10-07）
 

@@ -91,11 +91,6 @@ for (const name of pages) {
     assert.equal(attribute(visitorSection, 'data-visitor-backup'),
       `https://api.github.com/repos/${repo}/contents/visitor-stats.json?ref=visitor-stats`, 'Wrong visitor snapshot fallback');
     localFile(attribute(visitorSection, 'data-visitor-map'));
-    const centers = JSON.parse(fs.readFileSync(localFile(attribute(visitorSection, 'data-visitor-centers')), 'utf8'));
-    for (const [code, [lon, lat]] of Object.entries(centers.countries)) {
-      assert(/^[A-Z]{2}$/.test(code) && Math.abs(lon) <= 180 && lat >= -66 && lat <= 84,
-        `Invalid visitor map coordinates for ${code}`);
-    }
   } else {
     assert(!visitorSection && !visitorScripts.length, `Visitor statistics must stay on the homepage: ${name}`);
   }

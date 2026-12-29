@@ -12,9 +12,8 @@
   --map-water: #b8dfed;
   --map-land: #f3efda;
   --map-border: #a8ad92;
-  --map-marker: rgba(217, 47, 41, 0.83);
+  --map-marker: #d92f29;
   --map-marker-outline: #fff9ec;
-  --map-country: #205d8b;
   --profile-width: 172px;
   --column-gap: clamp(32px, 5vw, 58px);
   --page-gutter: clamp(20px, 4vw, 42px);
@@ -33,9 +32,8 @@ html[data-theme="dark"] {
   --map-water: #203241;
   --map-land: #516879;
   --map-border: #263d4d;
-  --map-marker: rgba(250, 127, 100, 0.84);
+  --map-marker: #ff5757;
   --map-marker-outline: #3c2928;
-  --map-country: #a4e1ff;
 }
 
 * { box-sizing: border-box; }
@@ -262,17 +260,13 @@ p.project-description { margin-top: 5px; }
 .visitor-map-controls button:disabled { opacity: .4; cursor: default; }
 .visitor-map-controls button:hover:not(:disabled) { background: var(--soft); }
 .visitor-figure figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
   margin-top: 6px;
   color: var(--muted);
   font-size: 14px;
 }
-.visitor-legend:not([hidden]) { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
-.visitor-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.visitor-legend i, .visitor-regions li span:first-child::before {
+.visitor-regions li span:first-child::before {
   content: "";
+  margin-right: 6px;
   box-sizing: border-box;
   display: inline-block;
   width: 9px;
@@ -280,11 +274,6 @@ p.project-description { margin-top: 5px; }
   border: 1px solid var(--map-marker-outline);
   border-radius: 50%;
   background: var(--map-marker);
-}
-.visitor-regions li span:first-child::before { margin-right: 6px; }
-.visitor-legend .visitor-country, .visitor-regions li span.visitor-coarse::before {
-  background: transparent;
-  border: 2px solid var(--map-country);
 }
 .visitor-period:not([hidden]) {
   display: flex;

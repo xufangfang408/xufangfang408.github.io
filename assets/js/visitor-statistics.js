@@ -17,53 +17,33 @@
   });
 
   function regionLabel({ country, name }) {
-    return name ? `${name}, ${countries.of(country)}` : countries.of(country);
+    return `${name}, ${countries.of(country)}`;
   }
 
   function formatVisits(count) {
     return `${number.format(count)} ${count === 1 ? 'visit' : 'visits'}`;
   }
 
-  function locationsFor(data, centers) {
-    // The country totals already include the named subdivisions. Show only
-    // the remainder as country-level visits, including for older snapshots.
-    const remaining = new Map(data.countries);
-    const places = [...(data.regions || [])];
-    for (const { country, count } of places) {
-      if (remaining.has(country)) remaining.set(country, remaining.get(country) - count);
-    }
-    for (const [country, count] of remaining) {
-      if (count > 0) places.push({ country, count });
-    }
-    places.sort((a, b) => b.count - a.count || a.country.localeCompare(b.country));
-
-    // Keep names without coordinates in the list, but group them in one
-    // ring per country on the map. Never invent a province or city.
-    const markers = [];
-    const coarse = new Map();
-    for (const place of places) {
-      if (place.coordinates) markers.push(place);
-      else coarse.set(place.country, (coarse.get(place.country) || 0) + place.count);
-    }
-    for (const [country, count] of coarse) {
-      if (centers[country]) markers.push({ country, count, coordinates: centers[country] });
-    }
-    return { places, markers };
+  function locationsFor(data) {
+    // Older snapshots also contain country totals. Only subdivisions belong
+    // in the regional count and list, even if a label has no map coordinates.
+    const places = (data.regions || []).filter(({ name, count }) =>
+      name?.trim() && !/^\(?unknown\)?$/i.test(name.trim()) && Number.isSafeInteger(count) && count > 0);
+    const markers = places.filter(({ coordinates }) => coordinates);
+    const visits = places.reduce((sum, place) => sum + place.count, 0);
+    return { places, markers, visits };
   }
 
-  function renderSummary({ total, months, days, updatedAt }, places) {
-    const located = places.reduce((sum, place) => sum + place.count, 0);
+  function renderSummary({ months, days, updatedAt }, { places, visits }) {
     const period = section.querySelector('[data-visitor-period]');
     const summary = document.createElement('span');
     const count = document.createElement('strong');
-    // Daily location buckets may overlap an extra partial day compared
-    // with the hourly total. Do not present those as a fraction over 100%.
-    count.textContent = formatVisits(located > total ? located : total);
+    count.textContent = formatVisits(visits);
     summary.append(count);
-    if (located > total) summary.append(' with location data');
+    if (places.length) summary.append(` across ${number.format(places.length)} ${places.length === 1 ? 'region' : 'regions'}`);
+    else summary.append(' with region data');
     if (months) summary.append(` in the last ${months} months`);
     else if (days) summary.append(` in the last ${days} days`);
-    if (located > 0 && located < total) summary.append(` · ${number.format(located)} with location data`);
     period.replaceChildren(summary);
     if (Number.isFinite(Date.parse(updatedAt))) {
       const updated = document.createElement('time');
@@ -80,7 +60,6 @@
       const place = document.createElement('span');
       const count = document.createElement('span');
       place.textContent = regionLabel(region);
-      if (!region.coordinates) place.className = 'visitor-coarse';
       count.textContent = number.format(region.count);
       item.append(place, count);
       list.append(item);
@@ -103,7 +82,7 @@
     let dragged = false;
     let markers = [];
     let scalePeak = 25;
-    let labelDefault = 'Visits by location';
+    let labelDefault = 'Visits by region';
 
     canvas.width = map.width;
     canvas.height = map.height;
@@ -122,7 +101,7 @@
     }
 
     function radius(count, unitsPerPixel) {
-      const minRadius = 2;
+      const minRadius = 3;
       const maxRadius = Math.max(minRadius, Math.min(10, canvas.clientWidth * 0.018));
       const share = (count - 1) / (scalePeak - 1);
       return Math.sqrt(minRadius ** 2 + (maxRadius ** 2 - minRadius ** 2) * share) * unitsPerPixel;
@@ -144,22 +123,19 @@
       }
       context.restore();
 
-      const outline = styles.getPropertyValue('--map-marker-outline').trim();
-      const countryColor = styles.getPropertyValue('--map-country').trim();
       context.fillStyle = styles.getPropertyValue('--map-marker').trim();
-      for (const { x, y, count, name } of markers) {
-        context.strokeStyle = name ? outline : countryColor;
-        context.lineWidth = (name ? 1 : 1.8) * unitsPerPixel;
+      context.strokeStyle = styles.getPropertyValue('--map-marker-outline').trim();
+      context.lineWidth = unitsPerPixel;
+      for (const { x, y, count } of markers) {
         context.beginPath();
-        const size = Math.max(radius(count, unitsPerPixel), (name ? 2 : 3) * unitsPerPixel);
-        context.arc((x - left) * zoom, (y - top) * zoom, size, 0, 2 * Math.PI);
-        if (name) context.fill();
+        context.arc((x - left) * zoom, (y - top) * zoom, radius(count, unitsPerPixel), 0, 2 * Math.PI);
+        context.fill();
         context.stroke();
       }
     }
 
     new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ['data-theme'] });
-    canvas.setAttribute('aria-label', 'World map of visits by location. When zoomed, use the arrow keys to pan.');
+    canvas.setAttribute('aria-label', 'World map of visits by region. When zoomed, use the arrow keys to pan.');
     new ResizeObserver(paint).observe(canvas);
 
     function moveView(x, y) {
@@ -194,7 +170,7 @@
         }
       }
       label.textContent = nearest
-        ? `${regionLabel(nearest)} · ${formatVisits(nearest.count)}${nearest.name ? '' : ' (approx.)'}`
+        ? `${regionLabel(nearest)} · ${formatVisits(nearest.count)}`
         : labelDefault;
     }
     zoomIn.addEventListener('click', () => changeZoom(zoom * 2));
@@ -244,7 +220,6 @@
       scalePeak = Math.max(25, markers[0]?.count || 0);
       labelDefault = markers.length ? 'Hover or tap a dot for details.' : emptyMessage;
       label.textContent = labelDefault;
-      section.querySelector('.visitor-legend').hidden = !markers.length;
       controls.hidden = !markers.length;
       canvas.tabIndex = markers.length ? 0 : -1;
       if (!markers.length && zoom > 1) changeZoom(1);
@@ -269,32 +244,30 @@
     }
   }
 
-  let updateMap, centers, current;
+  let updateMap, current;
   async function refresh() {
-    const [map, points, stats] = await Promise.allSettled([
+    const [map, stats] = await Promise.allSettled([
       updateMap ? null : json(section.dataset.visitorMap),
-      centers ? null : json(section.dataset.visitorCenters),
       readStats()
     ]);
     if (map.value) updateMap = createMap(map.value);
-    if (points.value) centers = points.value.countries;
     const data = stats.value;
-    if (data && Number.isSafeInteger(data.total) && data.total >= 0 &&
+    if (Array.isArray(data?.regions) &&
         (!current || Date.parse(data.updatedAt) > Date.parse(current.updatedAt))) {
       current = data;
-    } else if (current && !map.value && !points.value) {
+    } else if (current && !map.value) {
       return; // Retain the last successful map on a failed or stale refresh.
     }
-    const { places, markers } = locationsFor(current || {}, centers || {});
-    if (current) renderSummary(current, places);
+    const locations = locationsFor(current || {});
+    if (current) renderSummary(current, locations);
     if (!updateMap) {
       label.textContent = 'The map is temporarily unavailable.';
     } else {
-      let message = places.length ? 'Map coordinates unavailable. See the list below.' : 'No visits with location data in this period.';
+      let message = locations.places.length ? 'Map coordinates unavailable. See the list below.' : 'No regional visits recorded in this period.';
       if (!current) message = stats.reason?.message === '404'
         ? 'Visits will appear after the first update.'
         : 'Visitor statistics are temporarily unavailable.';
-      updateMap(markers, message);
+      updateMap(locations.markers, message);
     }
   }
 

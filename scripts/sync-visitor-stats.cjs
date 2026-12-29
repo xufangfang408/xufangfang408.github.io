@@ -143,9 +143,11 @@ async function snapshot(origin, token, now = new Date(), fetchStats = fetch) {
     throw new Error(`Too many GoatCounter ${kind} rows to publish a complete snapshot`);
   }
 
-  const countries = aggregate(await rowsFor('locations'), countryCode);
+  // GoatCounter exposes subdivisions by country code. Use the codes only
+  // for those lookups and omit country-level counts from the public snapshot.
+  const countryCodes = new Set((await rowsFor('locations')).map(countryCode).filter(Boolean));
   const regions = [];
-  for (const [country] of countries) {
+  for (const country of countryCodes) {
     const centers = regionCoordinates(country);
     const rows = await rowsFor(`locations/${country}`);
     for (const [name, count] of aggregate(rows, ({ name }) => {
@@ -158,8 +160,7 @@ async function snapshot(origin, token, now = new Date(), fetchStats = fetch) {
   }
   regions.sort((a, b) => b.count - a.count || a.country.localeCompare(b.country) || a.name.localeCompare(b.name));
 
-  // The hourly site total can differ from the daily location breakdown.
-  // Keep it independent and never assign the difference to a country.
+  // Keep the site-wide total independent of the regional map.
   const { total_utc: total } = await get('total');
   if (!Number.isSafeInteger(total) || total < 0) throw new Error('Invalid GoatCounter visit total');
   return {
@@ -167,7 +168,6 @@ async function snapshot(origin, token, now = new Date(), fetchStats = fetch) {
     start: period.start,
     updatedAt: period.end,
     total,
-    countries,
     regions,
     sources: aggregate(await rowsFor('toprefs'), sourceLabel).slice(0, 7)
   };
