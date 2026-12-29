@@ -87,7 +87,15 @@ for (const name of pages) {
     const stats = new URL(attribute(visitorSection, 'data-visitor-stats'));
     assert.equal(stats.origin, 'https://raw.githubusercontent.com', 'The visitor snapshot must use the public GitHub asset');
     assert(/\/visitor-stats\/visitor-stats\.json$/.test(stats.pathname), 'Wrong visitor snapshot path');
+    const repo = stats.pathname.split('/').slice(1, 3).join('/');
+    assert.equal(attribute(visitorSection, 'data-visitor-backup'),
+      `https://api.github.com/repos/${repo}/contents/visitor-stats.json?ref=visitor-stats`, 'Wrong visitor snapshot fallback');
     localFile(attribute(visitorSection, 'data-visitor-map'));
+    const centers = JSON.parse(fs.readFileSync(localFile(attribute(visitorSection, 'data-visitor-centers')), 'utf8'));
+    for (const [code, [lon, lat]] of Object.entries(centers.countries)) {
+      assert(/^[A-Z]{2}$/.test(code) && Math.abs(lon) <= 180 && lat >= -66 && lat <= 84,
+        `Invalid visitor map coordinates for ${code}`);
+    }
   } else {
     assert(!visitorSection && !visitorScripts.length, `Visitor statistics must stay on the homepage: ${name}`);
   }

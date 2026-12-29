@@ -14,6 +14,7 @@
   --map-border: #a8ad92;
   --map-marker: rgba(217, 47, 41, 0.83);
   --map-marker-outline: #fff9ec;
+  --map-country: #205d8b;
   --profile-width: 172px;
   --column-gap: clamp(32px, 5vw, 58px);
   --page-gutter: clamp(20px, 4vw, 42px);
@@ -34,6 +35,7 @@ html[data-theme="dark"] {
   --map-border: #263d4d;
   --map-marker: rgba(250, 127, 100, 0.84);
   --map-marker-outline: #3c2928;
+  --map-country: #a4e1ff;
 }
 
 * { box-sizing: border-box; }
@@ -267,19 +269,35 @@ p.project-description { margin-top: 5px; }
   color: var(--muted);
   font-size: 14px;
 }
-.visitor-legend:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; }
-.visitor-legend i {
+.visitor-legend:not([hidden]) { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.visitor-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.visitor-legend i, .visitor-regions li span:first-child::before {
+  content: "";
+  box-sizing: border-box;
   display: inline-block;
-  width: 5px;
-  height: 5px;
+  width: 9px;
+  height: 9px;
   border: 1px solid var(--map-marker-outline);
   border-radius: 50%;
   background: var(--map-marker);
 }
-.visitor-legend i:last-of-type { width: 11px; height: 11px; }
-.visitor-period { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.visitor-regions li span:first-child::before { margin-right: 6px; }
+.visitor-legend .visitor-country, .visitor-regions li span.visitor-coarse::before {
+  background: transparent;
+  border: 2px solid var(--map-country);
+}
+.visitor-period:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
 .visitor-period strong { color: var(--heading); }
 .visitor-regions { margin-top: 6px; font-size: 14px; }
+.visitor-regions p { margin-top: 6px; color: var(--muted); }
 .visitor-regions summary { width: fit-content; color: var(--accent); cursor: pointer; }
 .visitor-regions summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .visitor-regions ul { max-width: 26rem; margin: 5px 0 0; padding: 0; list-style: none; }

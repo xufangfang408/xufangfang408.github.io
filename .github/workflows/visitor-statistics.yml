@@ -2,7 +2,7 @@ name: Update visitor statistics
 
 on:
   schedule:
-    - cron: '41 */6 * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   push:
     branches: [main, master]
@@ -32,10 +32,18 @@ jobs:
         run: node scripts/sync-visitor-stats.cjs "$RUNNER_TEMP/visitor-stats.json"
       - name: Publish aggregate data to the visitor-stats branch
         run: |
-          test -s "$RUNNER_TEMP/visitor-stats.json" || exit 0
+          test -s "$RUNNER_TEMP/visitor-stats.json"
           if git ls-remote --exit-code --heads origin refs/heads/visitor-stats > /dev/null; then
             git fetch --depth=1 origin refs/heads/visitor-stats
             git switch --detach FETCH_HEAD
+            # Publish changes immediately, but avoid four identical commits per hour.
+            if test -f visitor-stats.json && jq -es '
+              (.[0].updatedAt[:13] == .[1].updatedAt[:13]) and
+              ((.[0] | del(.updatedAt)) == (.[1] | del(.updatedAt)))
+            ' visitor-stats.json "$RUNNER_TEMP/visitor-stats.json" > /dev/null; then
+              echo "Visitor statistics are unchanged this hour."
+              exit 0
+            fi
           else
             git switch --orphan visitor-stats
           fi

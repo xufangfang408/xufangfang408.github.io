@@ -1,45 +1,94 @@
 (function () {
   'use strict';
 
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { locationsFor };
+    return;
+  }
+
   const section = document.getElementById('visitors');
   if (!section) return;
 
   const label = section.querySelector('[data-visitor-place]');
   const number = new Intl.NumberFormat('en');
   const countries = new Intl.DisplayNames('en', { type: 'region' });
+  const timestamp = new Intl.DateTimeFormat('en', {
+    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+  });
 
   function regionLabel({ country, name }) {
-    return `${name}, ${countries.of(country)}`;
+    return name ? `${name}, ${countries.of(country)}` : countries.of(country);
   }
 
   function formatVisits(count) {
     return `${number.format(count)} ${count === 1 ? 'visit' : 'visits'}`;
   }
 
-  function renderSummary({ total, days, regions }) {
-    if (Number.isSafeInteger(total) && total >= 0) {
-      const period = section.querySelector('[data-visitor-period]');
-      const count = document.createElement('strong');
-      count.textContent = formatVisits(total);
-      period.replaceChildren(count, Number.isSafeInteger(days) && days > 0 ? ` in the last ${days} days` : '');
-      period.hidden = false;
+  function locationsFor(data, centers) {
+    // The country totals already include the named subdivisions. Show only
+    // the remainder as country-level visits, including for older snapshots.
+    const remaining = new Map(data.countries);
+    const places = [...(data.regions || [])];
+    for (const { country, count } of places) {
+      if (remaining.has(country)) remaining.set(country, remaining.get(country) - count);
     }
+    for (const [country, count] of remaining) {
+      if (count > 0) places.push({ country, count });
+    }
+    places.sort((a, b) => b.count - a.count || a.country.localeCompare(b.country));
 
-    if (!regions?.length) return;
+    // Keep names without coordinates in the list, but group them in one
+    // ring per country on the map. Never invent a province or city.
+    const markers = [];
+    const coarse = new Map();
+    for (const place of places) {
+      if (place.coordinates) markers.push(place);
+      else coarse.set(place.country, (coarse.get(place.country) || 0) + place.count);
+    }
+    for (const [country, count] of coarse) {
+      if (centers[country]) markers.push({ country, count, coordinates: centers[country] });
+    }
+    return { places, markers };
+  }
+
+  function renderSummary({ total, months, days, updatedAt }, places) {
+    const located = places.reduce((sum, place) => sum + place.count, 0);
+    const period = section.querySelector('[data-visitor-period]');
+    const summary = document.createElement('span');
+    const count = document.createElement('strong');
+    // Daily location buckets may overlap an extra partial day compared
+    // with the hourly total. Do not present those as a fraction over 100%.
+    count.textContent = formatVisits(located > total ? located : total);
+    summary.append(count);
+    if (located > total) summary.append(' with location data');
+    if (months) summary.append(` in the last ${months} months`);
+    else if (days) summary.append(` in the last ${days} days`);
+    if (located > 0 && located < total) summary.append(` · ${number.format(located)} with location data`);
+    period.replaceChildren(summary);
+    if (Number.isFinite(Date.parse(updatedAt))) {
+      const updated = document.createElement('time');
+      updated.dateTime = updatedAt;
+      updated.textContent = `Updated ${timestamp.format(new Date(updatedAt))}`;
+      period.append(updated);
+    }
+    period.hidden = false;
+
     const list = section.querySelector('[data-visitor-regions]');
-    for (const region of regions) {
+    list.replaceChildren();
+    for (const region of places) {
       const item = document.createElement('li');
       const place = document.createElement('span');
       const count = document.createElement('span');
       place.textContent = regionLabel(region);
+      if (!region.coordinates) place.className = 'visitor-coarse';
       count.textContent = number.format(region.count);
       item.append(place, count);
       list.append(item);
     }
-    list.parentElement.hidden = false;
+    list.parentElement.hidden = !places.length;
   }
 
-  function drawMap(map, data) {
+  function createMap(map) {
     const canvas = section.querySelector('canvas');
     const context = canvas.getContext('2d');
     if (!context) return;
@@ -52,24 +101,9 @@
     let top = 0;
     let drag;
     let dragged = false;
-    const regions = data?.regions || [];
-    const markers = regions.filter(region => region.coordinates && region.count > 0).map(region => {
-      const [longitude, latitude] = region.coordinates;
-      return {
-        ...region,
-        x: (longitude + 180) / 360 * map.width,
-        y: (84 - latitude) / 150 * map.height
-      };
-    }).sort((a, b) => b.count - a.count);
-    // Keep low-traffic snapshots from making their largest dot full size.
-    const scalePeak = Math.max(25, markers[0]?.count || 0);
-    let labelDefault = 'Visits by region';
-    if (markers.length) labelDefault = 'Hover or tap a dot for details.';
-    else if (regions.length) labelDefault = 'Map coordinates are unavailable for these regions.';
-    else if (data?.regions) labelDefault = 'No regional visits recorded in this period.';
-    else if (data) labelDefault = 'Regional data will appear after the next update.';
-    label.textContent = labelDefault;
-    section.querySelector('.visitor-legend').hidden = !markers.length;
+    let markers = [];
+    let scalePeak = 25;
+    let labelDefault = 'Visits by location';
 
     canvas.width = map.width;
     canvas.height = map.height;
@@ -110,23 +144,22 @@
       }
       context.restore();
 
+      const outline = styles.getPropertyValue('--map-marker-outline').trim();
+      const countryColor = styles.getPropertyValue('--map-country').trim();
       context.fillStyle = styles.getPropertyValue('--map-marker').trim();
-      context.strokeStyle = styles.getPropertyValue('--map-marker-outline').trim();
-      context.lineWidth = unitsPerPixel;
-      for (const { x, y, count } of markers) {
+      for (const { x, y, count, name } of markers) {
+        context.strokeStyle = name ? outline : countryColor;
+        context.lineWidth = (name ? 1 : 1.8) * unitsPerPixel;
         context.beginPath();
-        context.arc((x - left) * zoom, (y - top) * zoom, radius(count, unitsPerPixel), 0, 2 * Math.PI);
-        context.fill();
+        const size = Math.max(radius(count, unitsPerPixel), (name ? 2 : 3) * unitsPerPixel);
+        context.arc((x - left) * zoom, (y - top) * zoom, size, 0, 2 * Math.PI);
+        if (name) context.fill();
         context.stroke();
       }
     }
 
-    paint();
     new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ['data-theme'] });
-    if (!markers.length) return;
-    controls.hidden = false;
-    canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', 'World map of visits by region. When zoomed, use the arrow keys to pan.');
+    canvas.setAttribute('aria-label', 'World map of visits by location. When zoomed, use the arrow keys to pan.');
     new ResizeObserver(paint).observe(canvas);
 
     function moveView(x, y) {
@@ -161,7 +194,7 @@
         }
       }
       label.textContent = nearest
-        ? `${regionLabel(nearest)} · ${formatVisits(nearest.count)}`
+        ? `${regionLabel(nearest)} · ${formatVisits(nearest.count)}${nearest.name ? '' : ' (approx.)'}`
         : labelDefault;
     }
     zoomIn.addEventListener('click', () => changeZoom(zoom * 2));
@@ -197,36 +230,101 @@
     canvas.addEventListener('lostpointercapture', () => { drag = undefined; });
     canvas.addEventListener('click', event => { if (!dragged) showPlace(event); });
     canvas.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') label.textContent = labelDefault; });
+
+    // Refresh the points in place so the zoom, pan and listeners survive.
+    return function update(points, emptyMessage) {
+      markers = points.map(point => {
+        const [longitude, latitude] = point.coordinates;
+        return {
+          ...point,
+          x: (longitude + 180) / 360 * map.width,
+          y: (84 - latitude) / 150 * map.height
+        };
+      }).sort((a, b) => b.count - a.count);
+      scalePeak = Math.max(25, markers[0]?.count || 0);
+      labelDefault = markers.length ? 'Hover or tap a dot for details.' : emptyMessage;
+      label.textContent = labelDefault;
+      section.querySelector('.visitor-legend').hidden = !markers.length;
+      controls.hidden = !markers.length;
+      canvas.tabIndex = markers.length ? 0 : -1;
+      if (!markers.length && zoom > 1) changeZoom(1);
+      else paint();
+    };
   }
 
-  async function json(url) {
-    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  async function json(url, options) {
+    const response = await fetch(url, { ...options, signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   }
 
-  async function load() {
-    const [map, stats] = await Promise.allSettled([json(section.dataset.visitorMap), json(section.dataset.visitorStats)]);
-    const data = stats.status === 'fulfilled' ? stats.value : undefined;
-    if (data) renderSummary(data);
-    if (map.status === 'rejected') {
-      label.textContent = 'The map is temporarily unavailable.';
-      return;
-    }
-    drawMap(map.value, data);
-    if (stats.status === 'rejected') {
-      label.textContent = stats.reason.message === '404'
-        ? 'Regional visits will appear after the first update.'
-        : 'Regional visits are temporarily unavailable.';
+  async function readStats() {
+    const { visitorStats, visitorBackup } = section.dataset;
+    try {
+      return await json(visitorStats, { cache: 'no-store' });
+    } catch {
+      // Some networks block raw.githubusercontent.com. The public Contents
+      // API serves the same branch without exposing a token to the browser.
+      return json(visitorBackup, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
     }
   }
 
-  const observer = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    observer.disconnect();
-    load().catch(() => {
+  let updateMap, centers, current;
+  async function refresh() {
+    const [map, points, stats] = await Promise.allSettled([
+      updateMap ? null : json(section.dataset.visitorMap),
+      centers ? null : json(section.dataset.visitorCenters),
+      readStats()
+    ]);
+    if (map.value) updateMap = createMap(map.value);
+    if (points.value) centers = points.value.countries;
+    const data = stats.value;
+    if (data && Number.isSafeInteger(data.total) && data.total >= 0 &&
+        (!current || Date.parse(data.updatedAt) > Date.parse(current.updatedAt))) {
+      current = data;
+    } else if (current && !map.value && !points.value) {
+      return; // Retain the last successful map on a failed or stale refresh.
+    }
+    const { places, markers } = locationsFor(current || {}, centers || {});
+    if (current) renderSummary(current, places);
+    if (!updateMap) {
       label.textContent = 'The map is temporarily unavailable.';
+    } else {
+      let message = places.length ? 'Map coordinates unavailable. See the list below.' : 'No visits with location data in this period.';
+      if (!current) message = stats.reason?.message === '404'
+        ? 'Visits will appear after the first update.'
+        : 'Visitor statistics are temporarily unavailable.';
+      updateMap(markers, message);
+    }
+  }
+
+  const interval = 5 * 60_000;
+  let nearby = false;
+  let loading = false;
+  let nextCheck = 0;
+  let timer;
+  function schedule() {
+    clearTimeout(timer);
+    if (!nearby || document.hidden || loading) return;
+    const wait = nextCheck - Date.now();
+    if (wait > 0) {
+      timer = setTimeout(schedule, wait);
+      return;
+    }
+    loading = true;
+    refresh().catch(() => {
+      if (!current) label.textContent = 'Visitor statistics are temporarily unavailable.';
+    }).finally(() => {
+      nextCheck = Date.now() + interval;
+      loading = false;
+      schedule();
     });
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    nearby = entries[entries.length - 1].isIntersecting;
+    schedule();
   }, { rootMargin: '250px' });
   observer.observe(section);
+  document.addEventListener('visibilitychange', schedule);
 })();

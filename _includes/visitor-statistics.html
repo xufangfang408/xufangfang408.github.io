@@ -1,5 +1,7 @@
 <section id="visitors" class="section visitor-section" aria-labelledby="visitors-title"
   data-visitor-stats="https://raw.githubusercontent.com/{{ site.repository | escape }}/visitor-stats/visitor-stats.json"
+  data-visitor-backup="https://api.github.com/repos/{{ site.repository | escape }}/contents/visitor-stats.json?ref=visitor-stats"
+  data-visitor-centers="{{ '/assets/maps/visitor-country-centers.json' | relative_url }}"
   data-visitor-map="{{ '/assets/maps/visitor-world.json' | relative_url }}">
   <div class="section-heading"><h2 id="visitors-title">Visitor map</h2></div>
   <figure class="visitor-figure">
@@ -11,14 +13,18 @@
       </div>
     </div>
     <figcaption>
-      <span class="visitor-legend" hidden><i aria-hidden="true"></i> Fewer <i aria-hidden="true"></i> More</span>
-      <span data-visitor-place>Visits by region</span>
+      <span class="visitor-legend" hidden>
+        <span><i aria-hidden="true"></i> Region</span>
+        <span><i class="visitor-country" aria-hidden="true"></i> Country or territory</span>
+      </span>
+      <span data-visitor-place>Visits by location</span>
     </figcaption>
   </figure>
   <p class="visitor-period" data-visitor-period hidden></p>
   <details class="visitor-regions" hidden>
-    <summary>Regional visit counts</summary>
+    <summary>Visits by location</summary>
     <ul data-visitor-regions></ul>
+    <p>Locations are approximate. Larger dots indicate more visits. Rings show only visits that could not be mapped to a region.</p>
   </details>
   <p class="visitor-credit">Analytics by <a href="https://www.goatcounter.com/">GoatCounter</a> · Map by <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
 </section>

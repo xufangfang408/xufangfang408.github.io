@@ -2,8 +2,17 @@ const { writeFile } = require('node:fs/promises');
 const { setTimeout: delay } = require('node:timers/promises');
 const { regions: regionCenters } = require('./visitor-region-centers.json');
 
-const days = 30;
+const months = 6;
 const pageSize = 100;
+
+// Location statistics use whole days. Clamp the day before constructing
+// the date so e.g. August 31 maps to February 28/29, not early March.
+function startOfPeriod(now) {
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth() - months;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, Math.min(now.getUTCDate(), lastDay)));
+}
 
 function aggregate(rows, getLabel) {
   const counts = new Map();
@@ -57,9 +66,7 @@ function sourceLabel({ name, ref_scheme: scheme }) {
 }
 
 async function snapshot(origin, token, now = new Date(), fetchStats = fetch) {
-  const end = new Date(Math.floor(now.valueOf() / 3_600_000) * 3_600_000);
-  const start = new Date(end.valueOf() - days * 86_400_000);
-  const period = { start: start.toISOString(), end: end.toISOString() };
+  const period = { start: startOfPeriod(now).toISOString(), end: now.toISOString() };
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   let nextRequest = 0;
 
@@ -136,8 +143,6 @@ async function snapshot(origin, token, now = new Date(), fetchStats = fetch) {
     throw new Error(`Too many GoatCounter ${kind} rows to publish a complete snapshot`);
   }
 
-  const { total_utc: total } = await get('total');
-  if (!Number.isSafeInteger(total) || total < 0) throw new Error('Invalid GoatCounter visit total');
   const countries = aggregate(await rowsFor('locations'), countryCode);
   const regions = [];
   for (const [country] of countries) {
@@ -153,9 +158,14 @@ async function snapshot(origin, token, now = new Date(), fetchStats = fetch) {
   }
   regions.sort((a, b) => b.count - a.count || a.country.localeCompare(b.country) || a.name.localeCompare(b.name));
 
+  // The hourly site total can differ from the daily location breakdown.
+  // Keep it independent and never assign the difference to a country.
+  const { total_utc: total } = await get('total');
+  if (!Number.isSafeInteger(total) || total < 0) throw new Error('Invalid GoatCounter visit total');
   return {
-    days,
-    updatedAt: end.toISOString(),
+    months,
+    start: period.start,
+    updatedAt: period.end,
     total,
     countries,
     regions,
@@ -165,10 +175,7 @@ async function snapshot(origin, token, now = new Date(), fetchStats = fetch) {
 
 async function main() {
   const token = process.env.GOATCOUNTER_API_TOKEN;
-  if (!token) {
-    console.log('No GOATCOUNTER_API_TOKEN configured. Skipping visitor statistics update.');
-    return;
-  }
+  if (!token) throw new Error('GOATCOUNTER_API_TOKEN is missing. Cannot update visitor statistics.');
   const origin = process.env.GOATCOUNTER_ORIGIN;
   if (!/^https:\/\/[a-z0-9-]+\.goatcounter\.com$/.test(origin || '')) throw new Error('Invalid GoatCounter origin');
   const data = await snapshot(origin, token);
@@ -178,4 +185,4 @@ async function main() {
 if (require.main === module) {
   main().catch(error => { console.error(error.message); process.exitCode = 1; });
 }
-module.exports = { snapshot };
+module.exports = { snapshot, startOfPeriod };

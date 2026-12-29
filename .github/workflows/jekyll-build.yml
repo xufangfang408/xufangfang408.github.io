@@ -20,6 +20,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Test visitor statistics
+        run: node --test scripts/visitor-statistics.test.cjs
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
