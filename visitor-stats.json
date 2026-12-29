@@ -1,41 +1,73 @@
 {
-  "days": 30,
-  "updatedAt": "2026-12-29T07:00:00.000Z",
-  "total": 27,
+  "months": 6,
+  "start": "2026-06-29T00:00:00.000Z",
+  "updatedAt": "2026-12-29T12:27:26.108Z",
+  "total": 102,
   "countries": [
     [
       "JP",
-      12
-    ],
-    [
-      "TW",
-      7
+      46
     ],
     [
       "CN",
-      4
+      26
+    ],
+    [
+      "TW",
+      9
     ],
     [
       "HK",
-      3
+      8
     ],
     [
       "SG",
-      1
+      6
+    ],
+    [
+      "CA",
+      4
     ],
     [
       "US",
-      1
+      3
     ]
   ],
   "regions": [
     {
       "country": "CN",
       "name": "Shanghai",
-      "count": 2,
+      "count": 4,
       "coordinates": [
         121.409,
         31.091
+      ]
+    },
+    {
+      "country": "CN",
+      "name": "Fujian",
+      "count": 1,
+      "coordinates": [
+        118.178,
+        26.408
+      ]
+    },
+    {
+      "country": "CN",
+      "name": "Guangdong",
+      "count": 1,
+      "coordinates": [
+        113.72,
+        23.792
+      ]
+    },
+    {
+      "country": "CN",
+      "name": "Hubei",
+      "count": 1,
+      "coordinates": [
+        112.264,
+        30.986
       ]
     },
     {
@@ -46,23 +78,36 @@
         -75.324,
         43.199
       ]
+    },
+    {
+      "country": "US",
+      "name": "Utah",
+      "count": 1,
+      "coordinates": [
+        -111.544,
+        39.501
+      ]
     }
   ],
   "sources": [
     [
       "Direct or unknown",
-      19
+      43
     ],
     [
       "xufangfang408.github.io",
-      6
+      42
+    ],
+    [
+      "weixin110.qq.com",
+      14
     ],
     [
       "scholar.google.com",
       2
     ],
     [
-      "weixin110.qq.com",
+      "github.com",
       1
     ]
   ]
