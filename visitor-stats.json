@@ -1,8 +1,8 @@
 {
   "months": 6,
   "start": "2026-07-02T00:00:00.000Z",
-  "updatedAt": "2027-01-02T01:32:54.454Z",
-  "total": 103,
+  "updatedAt": "2027-01-02T08:24:47.464Z",
+  "total": 104,
   "regions": [
     {
       "country": "CN",
@@ -62,7 +62,7 @@
   "sources": [
     [
       "Direct or unknown",
-      44
+      45
     ],
     [
       "xufangfang408.github.io",
